@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --onyx: #0D0F14;
+  --slate: #161922;
+  --gem: #E11D48;
+  --amethyst: #8B5CF6;
+  --gold: #F59E0B;
+  --jade: #10B981;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  background: var(--onyx);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(139, 92, 246, 0.08), transparent 40%),
+    radial-gradient(circle at 85% 20%, rgba(225, 29, 72, 0.07), transparent 40%);
+  color: #EDEEF2;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--onyx);
+}
+::-webkit-scrollbar-thumb {
+  background: #262a36;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #333849;
+}
+
+.card {
+  background: var(--slate);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--amethyst);
+  outline-offset: 2px;
+}
+
+input, textarea, select {
+  background: #10121A;
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #EDEEF2;
+}
+input::placeholder, textarea::placeholder {
+  color: #6B7080;
+}
+
+/* Mobile: force 16px+ text in form fields so Safari/Chrome don't
+   zoom the whole page in when a field is focused, and guarantee a
+   comfortable 44px thumb target on every tappable control. */
+@media (max-width: 640px) {
+  input, textarea, select {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+  button {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
