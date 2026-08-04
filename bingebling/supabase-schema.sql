@@ -10,8 +10,16 @@ create table if not exists universes (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   name text not null,
+  -- Nested checklist hierarchy: an array of sub-headings (phases/arcs),
+  -- each holding its own checklist of items.
+  -- Shape: [{ "id": "...", "title": "Phase 1", "items": [{ "id": "...", "text": "Iron Man", "checked": false }] }]
+  phases jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now()
 );
+
+-- If you already ran this file before and just need the new column,
+-- run this line by itself instead of the whole file:
+-- alter table universes add column if not exists phases jsonb not null default '[]'::jsonb;
 
 -- Table 2: "entries" — every movie / show / manga a user logs
 create table if not exists entries (
@@ -81,3 +89,10 @@ create policy "Users manage their own entries"
 -- ============================================================
 alter publication supabase_realtime add table entries;
 alter publication supabase_realtime add table universes;
+
+-- ============================================================
+-- Optional cleanup: BingeBling no longer has an image/cover field.
+-- Existing rows keep working either way — this just removes the
+-- unused column if you want a tidy schema. Safe to skip.
+-- ============================================================
+-- alter table entries drop column if exists cover_image_url;

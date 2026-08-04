@@ -6,6 +6,13 @@ const STATUS_DOT = {
   completed: 'bg-amethyst',
 }
 
+const TYPE_ICON = { movie: '🎬', show: '📺', manga: '📖' }
+const TYPE_GRADIENT = {
+  movie: 'from-gem/25 to-onyx',
+  show: 'from-gem/25 to-amethyst/20',
+  manga: 'from-gold/25 to-onyx',
+}
+
 export default function EntryCard({ entry, onEdit, onDelete, onQuickIncrement }) {
   const labels = STATUS_LABELS[entry.media_type]
   const isManga = entry.media_type === 'manga'
@@ -22,14 +29,9 @@ export default function EntryCard({ entry, onEdit, onDelete, onQuickIncrement })
 
   return (
     <div className="card overflow-hidden relative flex flex-col hover:shadow-glow transition-shadow">
-      <div className="relative aspect-[2/3] bg-white/5">
-        {entry.cover_image_url ? (
-          <img src={entry.cover_image_url} alt={entry.title} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-white/20 text-xs font-display">
-            No cover
-          </div>
-        )}
+      {/* No poster/cover image in BingeBling — a colored icon header stands in for one */}
+      <div className={`relative h-20 bg-gradient-to-br ${TYPE_GRADIENT[entry.media_type]} flex items-center justify-center`}>
+        <span className="text-3xl opacity-80">{TYPE_ICON[entry.media_type]}</span>
 
         {isManga && (
           <span className="absolute top-2 left-2 rounded-full bg-gold/90 text-onyx text-[10px] font-bold px-2 py-0.5">
@@ -37,7 +39,10 @@ export default function EntryCard({ entry, onEdit, onDelete, onQuickIncrement })
           </span>
         )}
         {entry.universe_id && (
-          <span className="absolute top-2 left-2 rounded-full bg-amethyst/90 text-white text-[10px] font-bold px-2 py-0.5" style={isManga ? { top: '1.75rem' } : undefined}>
+          <span
+            className="absolute top-2 left-2 rounded-full bg-amethyst/90 text-white text-[10px] font-bold px-2 py-0.5"
+            style={isManga ? { top: '1.75rem' } : undefined}
+          >
             ✦ Universe
           </span>
         )}
@@ -47,20 +52,20 @@ export default function EntryCard({ entry, onEdit, onDelete, onQuickIncrement })
           <button
             onClick={(e) => { e.stopPropagation(); onEdit(entry) }}
             aria-label="Edit"
-            className="w-9 h-9 rounded-full bg-black/55 backdrop-blur flex items-center justify-center text-white/90 active:scale-95 transition"
+            className="w-9 h-9 rounded-full bg-black/45 backdrop-blur flex items-center justify-center text-white/90 active:scale-95 transition"
           >
             ✎
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(entry) }}
             aria-label="Delete"
-            className="w-9 h-9 rounded-full bg-black/55 backdrop-blur flex items-center justify-center text-gem active:scale-95 transition"
+            className="w-9 h-9 rounded-full bg-black/45 backdrop-blur flex items-center justify-center text-gem active:scale-95 transition"
           >
             ✕
           </button>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-2 flex items-center gap-1.5">
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 py-1.5 flex items-center gap-1.5">
           <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[entry.status]}`} />
           <span className="text-[11px] text-white/80">{labels[entry.status]}</span>
         </div>

@@ -17,8 +17,18 @@ export const STATUS_LABELS = {
 }
 
 export const PLATFORMS = [
-  'Netflix', 'Viki', 'IQIYI', 'WeTV', 'Crunchyroll', 'Webtoon',
-  'Prime Video', 'Disney+ Hotstar', 'YouTube', 'Tapas', 'Physical/Owned', 'Other',
+  'Amazon Prime',
+  'Zee5',
+  'Disney Hotstar',
+  'SonyLIV',
+  'Netflix',
+  'Telegram',
+  'YouTube',
+  'Dailymotion',
+  'MangaGo',
+  'Asian TV',
+  'Physical / Owned',
+  'Other',
 ]
 
 // Badge colors, tied to the BingeBling design system

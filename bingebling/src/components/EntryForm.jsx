@@ -1,9 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { CATEGORIES, PLATFORMS, STATUS_LABELS } from '../lib/constants'
 
 const EMPTY = {
   title: '',
-  cover_image_url: '',
   media_type: 'show',
   category: '',
   status: 'plan',
@@ -26,19 +25,40 @@ const EMPTY = {
 }
 
 export default function EntryForm({ initial, existingEntries, universes, onSave, onCancel, onCreateUniverse }) {
-  const [form, setForm] = useState(initial ? { ...EMPTY, ...initial } : EMPTY)
+  // Strip any leftover cover_image_url from old entries so it never resurfaces in state
+  const seed = initial ? { ...EMPTY, ...initial } : EMPTY
+  delete seed.cover_image_url
+
+  const [form, setForm] = useState(seed)
   const [saving, setSaving] = useState(false)
   const [newUniverseName, setNewUniverseName] = useState('')
+  const [showOtherPlatform, setShowOtherPlatform] = useState(false)
+  const [customPlatformText, setCustomPlatformText] = useState('')
 
   function set(field, value) {
     setForm((f) => ({ ...f, [field]: value }))
   }
 
   function togglePlatform(p) {
+    if (p === 'Other') {
+      setShowOtherPlatform((v) => !v)
+      return
+    }
     setForm((f) => ({
       ...f,
       platforms: f.platforms.includes(p) ? f.platforms.filter((x) => x !== p) : [...f.platforms, p],
     }))
+  }
+
+  function addCustomPlatform() {
+    const val = customPlatformText.trim()
+    if (!val) return
+    setForm((f) => (f.platforms.includes(val) ? f : { ...f, platforms: [...f.platforms, val] }))
+    setCustomPlatformText('')
+  }
+
+  function removePlatform(p) {
+    setForm((f) => ({ ...f, platforms: f.platforms.filter((x) => x !== p) }))
   }
 
   async function handleCreateUniverse() {
@@ -69,6 +89,15 @@ export default function EntryForm({ initial, existingEntries, universes, onSave,
 
   const statusLabels = STATUS_LABELS[form.media_type]
   const linkCandidates = existingEntries.filter((e) => e.id !== form.id)
+
+  // Sub-headings (phases) that belong to the currently selected universe —
+  // this is what makes the "assign to a sub-heading" picker dynamic per req #5.
+  const selectedUniverse = universes.find((u) => u.id === form.universe_id)
+  const phaseOptions = useMemo(() => selectedUniverse?.phases ?? [], [selectedUniverse])
+
+  // "Custom" platforms are anything already selected that isn't one of the
+  // fixed options — shown as removable chips so users can see what they typed.
+  const customSelectedPlatforms = form.platforms.filter((p) => !PLATFORMS.includes(p))
 
   return (
     <div className="fixed inset-0 bg-black/70 flex items-start md:items-center justify-center z-50 p-3 overflow-y-auto">
@@ -103,43 +132,34 @@ export default function EntryForm({ initial, existingEntries, universes, onSave,
           ))}
         </div>
 
-        {/* Title & cover */}
-        <div className="space-y-3">
-          <div>
-            <label className="block text-xs uppercase tracking-wide text-white/50 mb-1.5">Title</label>
-            <input
-              required
-              value={form.title}
-              onChange={(e) => set('title', e.target.value)}
-              className="w-full rounded-lg px-3 py-2 text-sm focus-ring"
-              placeholder="e.g. Semantic Error"
-            />
-          </div>
-          <div>
-            <label className="block text-xs uppercase tracking-wide text-white/50 mb-1.5">Cover image URL</label>
-            <input
-              value={form.cover_image_url}
-              onChange={(e) => set('cover_image_url', e.target.value)}
-              className="w-full rounded-lg px-3 py-2 text-sm focus-ring"
-              placeholder="https://..."
-            />
-          </div>
+        {/* Title */}
+        <div>
+          <label className="block text-xs uppercase tracking-wide text-white/50 mb-1.5">Title</label>
+          <input
+            required
+            value={form.title}
+            onChange={(e) => set('title', e.target.value)}
+            className="w-full rounded-lg px-3 py-2 text-sm focus-ring"
+            placeholder="e.g. Semantic Error"
+          />
         </div>
 
         {/* Category & Status */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs uppercase tracking-wide text-white/50 mb-1.5">Category</label>
-            <select
+            <input
+              list="category-options"
               value={form.category}
               onChange={(e) => set('category', e.target.value)}
               className="w-full rounded-lg px-3 py-2 text-sm focus-ring"
-            >
-              <option value="">Select…</option>
+              placeholder="Pick or type your own…"
+            />
+            <datalist id="category-options">
               {CATEGORIES[form.media_type].map((c) => (
-                <option key={c} value={c}>{c}</option>
+                <option key={c} value={c} />
               ))}
-            </select>
+            </datalist>
           </div>
           <div>
             <label className="block text-xs uppercase tracking-wide text-white/50 mb-1.5">Status</label>
@@ -253,7 +273,7 @@ export default function EntryForm({ initial, existingEntries, universes, onSave,
         )}
 
         {/* Rating & notes */}
-        <div className="grid grid-cols-3 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-3">
           <div>
             <label className="block text-xs uppercase tracking-wide text-white/50 mb-1.5">Rating /10</label>
             <input
@@ -287,7 +307,7 @@ export default function EntryForm({ initial, existingEntries, universes, onSave,
                 key={p}
                 onClick={() => togglePlatform(p)}
                 className={`rounded-full px-3.5 py-2 text-xs transition min-h-[36px] ${
-                  form.platforms.includes(p)
+                  (p === 'Other' ? showOtherPlatform : form.platforms.includes(p))
                     ? 'bg-jade/25 text-jade border border-jade/40'
                     : 'bg-white/5 text-white/50 border border-transparent hover:bg-white/10'
                 }`}
@@ -296,6 +316,51 @@ export default function EntryForm({ initial, existingEntries, universes, onSave,
               </button>
             ))}
           </div>
+
+          {showOtherPlatform && (
+            <div className="flex gap-2 mt-2">
+              <input
+                value={customPlatformText}
+                onChange={(e) => setCustomPlatformText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    addCustomPlatform()
+                  }
+                }}
+                placeholder="Type a platform name…"
+                className="flex-1 rounded-lg px-3 py-2 text-sm focus-ring"
+              />
+              <button
+                type="button"
+                onClick={addCustomPlatform}
+                className="rounded-lg px-4 py-2.5 text-xs font-semibold bg-jade/20 text-jade active:scale-95 hover:bg-jade/30 transition min-h-[40px]"
+              >
+                Add
+              </button>
+            </div>
+          )}
+
+          {customSelectedPlatforms.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-2">
+              {customSelectedPlatforms.map((p) => (
+                <span
+                  key={p}
+                  className="flex items-center gap-1.5 rounded-full pl-3.5 pr-2 py-2 text-xs bg-jade/25 text-jade border border-jade/40"
+                >
+                  {p}
+                  <button
+                    type="button"
+                    onClick={() => removePlatform(p)}
+                    aria-label={`Remove ${p}`}
+                    className="w-4 h-4 flex items-center justify-center"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Sequel / multi-part linker */}
@@ -328,7 +393,10 @@ export default function EntryForm({ initial, existingEntries, universes, onSave,
           <label className="block text-xs uppercase tracking-wide text-white/50">Universe / franchise</label>
           <select
             value={form.universe_id ?? ''}
-            onChange={(e) => set('universe_id', e.target.value || null)}
+            onChange={(e) => {
+              set('universe_id', e.target.value || null)
+              set('phase', '') // reset sub-heading when switching universes
+            }}
             className="w-full rounded-lg px-3 py-2 text-sm focus-ring"
           >
             <option value="">None</option>
@@ -353,28 +421,48 @@ export default function EntryForm({ initial, existingEntries, universes, onSave,
           </div>
 
           {form.universe_id && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-              <input
-                value={form.phase}
-                onChange={(e) => set('phase', e.target.value)}
-                placeholder="Phase/Era"
-                className="rounded-lg px-2 py-1.5 text-xs focus-ring col-span-1"
-              />
-              <input
-                type="number"
-                value={form.release_order_index}
-                onChange={(e) => set('release_order_index', e.target.value)}
-                placeholder="Release #"
-                className="rounded-lg px-2 py-1.5 text-xs focus-ring"
-              />
-              <input
-                type="number"
-                value={form.chronological_order_index}
-                onChange={(e) => set('chronological_order_index', e.target.value)}
-                placeholder="Chrono #"
-                className="rounded-lg px-2 py-1.5 text-xs focus-ring"
-              />
-            </div>
+            <>
+              <div>
+                <label className="block text-[11px] uppercase tracking-wide text-white/40 mb-1 pt-1">
+                  Sub-heading (Phase/Era)
+                </label>
+                {phaseOptions.length > 0 ? (
+                  <select
+                    value={form.phase}
+                    onChange={(e) => set('phase', e.target.value)}
+                    className="w-full rounded-lg px-3 py-2 text-sm focus-ring"
+                  >
+                    <option value="">Unsorted</option>
+                    {phaseOptions.map((ph) => (
+                      <option key={ph.id} value={ph.title}>{ph.title}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    value={form.phase}
+                    onChange={(e) => set('phase', e.target.value)}
+                    placeholder="e.g. Phase 1 — this universe has no sub-headings yet"
+                    className="w-full rounded-lg px-3 py-2 text-sm focus-ring"
+                  />
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <input
+                  type="number"
+                  value={form.release_order_index}
+                  onChange={(e) => set('release_order_index', e.target.value)}
+                  placeholder="Release #"
+                  className="rounded-lg px-2 py-1.5 text-xs focus-ring"
+                />
+                <input
+                  type="number"
+                  value={form.chronological_order_index}
+                  onChange={(e) => set('chronological_order_index', e.target.value)}
+                  placeholder="Chrono #"
+                  className="rounded-lg px-2 py-1.5 text-xs focus-ring"
+                />
+              </div>
+            </>
           )}
         </div>
 

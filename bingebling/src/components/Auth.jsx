@@ -33,11 +33,12 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">
-            <span className="text-gem">Binge</span>
-            <span className="text-amethyst">Bling</span>
-          </h1>
-          <p className="text-sm text-white/40 mt-2">Your watchlist, glowing in every timezone.</p>
+          <img
+            src="/brand/bingebling-logo.png"
+            alt="BingeBling — Premium Content Tracker"
+            className="w-full max-w-[280px] mx-auto rounded-2xl shadow-glow"
+          />
+          <p className="text-sm text-white/40 mt-3">Your watchlist, glowing in every timezone.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="card p-6 space-y-4">

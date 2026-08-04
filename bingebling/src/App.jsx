@@ -82,12 +82,18 @@ export default function App() {
   async function handleCreateUniverse(name) {
     const { data, error } = await supabase
       .from('universes')
-      .insert({ name, user_id: session.user.id })
+      .insert({ name, user_id: session.user.id, phases: [] })
       .select()
       .single()
     if (error) return null
     setUniverses((u) => [...u, data])
     return data
+  }
+
+  async function handleUpdateUniversePhases(universeId, phases) {
+    // Optimistic update so checking off an item feels instant
+    setUniverses((list) => list.map((u) => (u.id === universeId ? { ...u, phases } : u)))
+    await supabase.from('universes').update({ phases }).eq('id', universeId)
   }
 
   if (checkingSession) return null
@@ -97,9 +103,16 @@ export default function App() {
     <div className="min-h-screen pb-28 sm:pb-16">
       <header className="sticky top-0 z-30 backdrop-blur bg-onyx/80 border-b border-white/5">
         <div className="max-w-6xl mx-auto px-4 py-3 sm:py-3.5 flex items-center justify-between">
-          <h1 className="font-display text-lg sm:text-xl font-extrabold tracking-tight">
-            <span className="text-gem">Binge</span>
-            <span className="text-amethyst">Bling</span>
+          <h1 className="flex items-center gap-2 font-display text-lg sm:text-xl font-extrabold tracking-tight">
+            <img
+              src="/brand/emblem-badge.png"
+              alt="BingeBling"
+              className="w-8 h-8 sm:w-9 sm:h-9 shrink-0"
+            />
+            <span>
+              <span className="text-gem">Binge</span>
+              <span className="text-amethyst">Bling</span>
+            </span>
           </h1>
 
           <div className="flex items-center gap-2">
@@ -141,6 +154,8 @@ export default function App() {
             universes={universes}
             entries={entries}
             onEdit={(e) => { setEditingEntry(e); setFormOpen(true) }}
+            onCreateUniverse={handleCreateUniverse}
+            onUpdatePhases={handleUpdateUniversePhases}
           />
         )}
       </main>
