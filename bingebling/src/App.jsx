@@ -161,16 +161,7 @@ export default function App() {
       </main>
 <footer className="max-w-6xl mx-auto px-4 pb-6 text-center sm:text-left">
         <p className="text-[11px] text-white/30">
-          Built &amp; designed by{' '}
-          
-            href="https://stately-sorbet-dce7cc.netlify.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-gem hover:text-amethyst transition"
-          >
-            Astha Jain
-          </a>{' '}
-          · 2026
+          Built &amp; designed by <a href="https://stately-sorbet-dce7cc.netlify.app/" target="_blank" rel="noopener noreferrer" className="text-gem hover:text-amethyst transition">Astha Jain</a> · 2026
         </p>
       </footer>
       {/* Desktop/tablet: floating add button */}
